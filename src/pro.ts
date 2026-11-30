@@ -1,4 +1,4 @@
-import type { SponsorsConfig, SponsorsManager } from './license/index';
+import { sponsorUrl, type SponsorsConfig, type SponsorsManager } from './license/index';
 
 export const SPONSORS: SponsorsConfig = {
 	clientId: 'Ov23lic5UPGPZqhBlBGg',
@@ -9,7 +9,7 @@ export const SPONSORS: SponsorsConfig = {
 	scope: 'read:user',
 };
 
-export const PRO_ONE_TIME_URL = 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-date-backlinks';
+export const PRO_ONE_TIME_URL = sponsorUrl({ ...SPONSORS, source: 'bases-date-backlinks' });
 
 export const PRO_UI = {
 	proSummary: 'Pro adds week and month rollups, extra date properties, and inclusive date ranges.',

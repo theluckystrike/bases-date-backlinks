@@ -8,7 +8,7 @@ Date Property Backlinks shows notes whose date properties match the date of a da
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-date-backlinks/HEAD/docs/daily-date-backlinks.png" alt="A daily note with matching meeting and reading notes in an embedded Bases view" width="720">
 
-The free tier matches one date property. Pro adds week and month rollups, more date properties, and inclusive date ranges. Pro costs $15 one time or $5 a month. Use [the monthly offer](https://github.com/sponsors/theluckystrike?metadata_source=bases-date-backlinks) or [get Pro for $15 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-date-backlinks).
+The free tier matches one date property. Pro adds week and month rollups, more date properties, and inclusive date ranges. Pro costs $15 one time or $5 a month. Use [the monthly offer](https://notemods.com/pro/go?p=bases-date-backlinks&s=readme) or [get Pro for $15 once](https://notemods.com/pro/go?p=bases-date-backlinks&s=readme).
 
 Choose a template in core Daily notes or Periodic Notes. In this plugin's settings, select "Add to the daily notes template". Preview the change, then select "Add view to template". This adds one shared Base embed. Every new daily note made from that template includes the view. Repeating setup adds no duplicate.
 
@@ -113,7 +113,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-date-backlinks. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=bases-date-backlinks&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Date Property Backlinks makes no network requests. Sign in uses the GitHub device flow. Date Property Backlinks sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 

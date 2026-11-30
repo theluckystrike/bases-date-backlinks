@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_ONE_TIME_URL, PRO_UI, isPro } from './pro';
 import type BasesDateBacklinksPlugin from './main';
 import { helloSettingItems } from './hello/settings';
@@ -30,7 +30,7 @@ export class DateBacklinksSettingTab extends PluginSettingTab {
 				desc: 'Show the shared view below any open daily note that matches the configured daily format and has no embed. Does not edit the note.',
 				render: (setting) => { setting.addToggle((toggle) => toggle.setValue(this.plugin.settings.autoShow).onChange((value) => this.plugin.setAutoShow(value))); },
 			},
-			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'bases-date-backlinks', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 			{
 				name: 'Get pro for $15 once',
 				desc: proLink,
