@@ -8,7 +8,7 @@ Date Property Backlinks shows notes whose date properties match the date of a da
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-date-backlinks/HEAD/docs/daily-date-backlinks.png" alt="A daily note with matching meeting and reading notes in an embedded Bases view" width="720">
 
-The free tier matches one date property. Pro adds week and month rollups, more date properties, and inclusive date ranges. Pro costs $15 one time or $5 a month. Use [the monthly offer](https://notemods.com/pro/go?p=bases-date-backlinks&s=readme) or [get Pro for $15 once](https://notemods.com/pro/go?p=bases-date-backlinks&s=readme).
+The free tier matches one date property. Pro adds week and month rollups, more date properties, and inclusive date ranges. Pro costs $29 once or $9 a month. Use [the monthly offer](https://notemods.com/pro/go?p=bases-date-backlinks&s=readme) or [get Pro for $29 once](https://notemods.com/pro/go?p=bases-date-backlinks&s=readme).
 
 Choose a template in core Daily notes or Periodic Notes. In this plugin's settings, select "Add to the daily notes template". Preview the change, then select "Add view to template". This adds one shared Base embed. Every new daily note made from that template includes the view. Repeating setup adds no duplicate.
 
