@@ -79,7 +79,7 @@ describe('Pro facade', () => {
 			scope: 'read:user',
 		});
 		expect(PRO_UI.proSummary).toBe('Pro adds week and month rollups, extra date properties, and inclusive date ranges.');
-		expect(PRO_ONE_TIME_URL).toBe('https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-date-backlinks');
+		expect(PRO_ONE_TIME_URL).toBe('https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-date-backlinks');
 	});
 });
 
