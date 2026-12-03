@@ -75,7 +75,7 @@ The Bases view settings have three free fields:
 | Daily note date | `file.name` | Default: containing filename. Other formulas use the active note. |
 | Daily note date format | `YYYY-MM-DD` | Parse the target date from the formula result. |
 
-Pro adds the rollup period, ISO or locale week start, additional date properties, and range start and end properties. Rows label only properties that matched, or the matching range. Links support modifier clicks, middle clicks and hover previews. The plugin settings show the GitHub account, sign-in controls, refresh control, and a direct link to the $15 offer while Pro is off.
+Pro adds the rollup period, ISO or locale week start, additional date properties, and range start and end properties. Rows label only properties that matched, or the matching range. Links support modifier clicks, middle clicks and hover previews. The plugin settings show the GitHub account, sign-in controls, refresh control, and a direct link to the $29 offer while Pro is off.
 
 ## FAQ
 
@@ -109,7 +109,7 @@ The command does not replace a file that it did not create. Rename the existing 
 
 ## Payment, account and network
 
-The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $5 a month or more, or $15 once. A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
+The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 

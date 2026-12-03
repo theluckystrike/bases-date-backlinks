@@ -13,7 +13,7 @@ export const PRO_ONE_TIME_URL = sponsorUrl({ ...SPONSORS, source: 'bases-date-ba
 
 export const PRO_UI = {
 	proSummary: 'Pro adds week and month rollups, extra date properties, and inclusive date ranges.',
-	priceText: 'Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.',
+	priceText: 'Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.',
 };
 
 let manager: SponsorsManager | null = null;
