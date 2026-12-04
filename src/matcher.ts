@@ -28,13 +28,23 @@ type MomentValue = MomentLike;
 
 function valueText(value: unknown): string | null {
 	if (value === null || value === undefined) return null;
-	if (value instanceof Date) return moment(value).format('YYYY-MM-DD');
-	if (typeof value === 'string') return value.trim() || null;
+	if (value instanceof Date) {
+		if (Number.isNaN(value.getTime())) return null;
+		const parsed = moment(value);
+		return parsed.isValid() ? parsed.format('YYYY-MM-DD') : null;
+	}
+	if (typeof value === 'string') return value.replace(/^\uFEFF/, '').trim() || null;
 	if (typeof value === 'number' && Number.isFinite(value)) return String(value);
 	if (typeof value === 'object' && 'toString' in value && typeof value.toString === 'function') {
-		const stringValue = value as { toString(): string };
-		const text = stringValue.toString().trim();
-		return text && text !== '[object Object]' ? text : null;
+		try {
+			const stringValue = value as { toString(): unknown };
+			const raw = stringValue.toString();
+			if (typeof raw !== 'string') return null;
+			const text = raw.replace(/^\uFEFF/, '').trim();
+			return text && text !== '[object Object]' ? text : null;
+		} catch {
+			return null;
+		}
 	}
 	return null;
 }
@@ -44,23 +54,32 @@ function valueItems(value: unknown): unknown[] {
 	if (value && typeof value === 'object') {
 		const list = value as { length?: unknown; get?: unknown };
 		if (typeof list.length === 'function' && typeof list.get === 'function') {
-			const items: unknown[] = [];
-			for (let i = 0; i < (list.length as () => number)(); i++) items.push((list.get as (index: number) => unknown)(i));
-			return items;
+			try {
+				const rawLength = (list.length as () => unknown)();
+				if (typeof rawLength !== 'number' || !Number.isFinite(rawLength) || rawLength <= 0) return [];
+				const count = Math.floor(rawLength);
+				const items: unknown[] = [];
+				for (let i = 0; i < count; i++) items.push((list.get as (index: number) => unknown)(i));
+				return items;
+			} catch {
+				return [];
+			}
 		}
 	}
 	return [value];
 }
 
 function parseDate(value: unknown, format?: string): MomentValue | null {
-	const raw = valueText(value)?.replace(/\.(?:md|markdown)$/i, '');
-	if (!raw) return null;
 	if (value instanceof Date) {
+		if (Number.isNaN(value.getTime())) return null;
 		const parsed = moment(value);
 		return parsed.isValid() ? parsed : null;
 	}
-	if (format) {
-		const formatted = moment(raw, format, true);
+	const raw = valueText(value)?.replace(/\.(?:md|markdown)$/i, '').trim();
+	if (!raw) return null;
+	const cleanFormat = typeof format === 'string' ? format.replace(/^\uFEFF/, '').trim() : '';
+	if (cleanFormat) {
+		const formatted = moment(raw, cleanFormat, true);
 		if (formatted.isValid()) return formatted;
 	}
 	const iso = moment(raw, moment.ISO_8601, true);
@@ -69,7 +88,10 @@ function parseDate(value: unknown, format?: string): MomentValue | null {
 
 /** Builds an inclusive local-calendar date window from a daily, weekly, or monthly note date. */
 export function dateWindow(target: unknown, dateFormat = 'YYYY-MM-DD', period: RollupPeriod = 'day', weekStart: 'iso' | 'locale' = 'iso'): DateWindow | null {
-	const parsed = parseDate(target, dateFormat);
+	const safeFormat = typeof dateFormat === 'string' && dateFormat.replace(/^\uFEFF/, '').trim()
+		? dateFormat.replace(/^\uFEFF/, '').trim()
+		: 'YYYY-MM-DD';
+	const parsed = parseDate(target, safeFormat);
 	if (!parsed) return null;
 	const safePeriod: RollupPeriod = period === 'week' || period === 'month' ? period : 'day';
 	const start = parsed.clone();
@@ -108,12 +130,18 @@ export interface RowMatch { id: string; properties: string[]; range: boolean }
 
 /** Includes only the properties that actually match, plus the range flag. */
 export function matchDetails(rows: readonly DateRow[], options: MatchOptions): RowMatch[] {
+	if (!Array.isArray(rows) || !options || typeof options !== 'object') return [];
+	const safeRows: readonly DateRow[] = rows;
 	const window = dateWindow(options.target, options.dateFormat, options.period, options.weekStart);
 	if (!window) return [];
-	const properties = [...new Set((options.dateProperties ?? []).map((name) => name.trim()).filter(Boolean))];
-	return rows.flatMap((row) => {
+	const rawProps: readonly unknown[] = Array.isArray(options.dateProperties) ? options.dateProperties : [];
+	const properties = [...new Set(rawProps.filter((name): name is string => typeof name === 'string').map((name) => name.trim()).filter(Boolean))];
+	const rangeStart = typeof options.rangeStart === 'string' ? options.rangeStart.trim() : '';
+	const rangeEnd = typeof options.rangeEnd === 'string' ? options.rangeEnd.trim() : '';
+	return safeRows.flatMap((row) => {
+		if (!row || typeof row !== 'object' || !row.values || typeof row.values !== 'object') return [];
 		const matched = properties.filter((property) => valueMatchesWindow(row.values[property], window));
-		const range = !!options.rangeStart && !!options.rangeEnd && rangeMatchesWindow(row.values[options.rangeStart], row.values[options.rangeEnd], window);
+		const range = !!rangeStart && !!rangeEnd && rangeMatchesWindow(row.values[rangeStart], row.values[rangeEnd], window);
 		return matched.length || range ? [{ id: row.id, properties: matched, range }] : [];
 	});
 }

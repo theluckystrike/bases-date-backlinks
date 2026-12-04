@@ -60,6 +60,7 @@ export class DateBacklinksView extends BasesView {
 	private readonly container: HTMLElement;
 	private readonly plugin: BasesDateBacklinksPlugin;
 	private renderTimer: number | null = null;
+	private unloaded = false;
 	private lastTarget = '';
 
 	constructor(controller: QueryController, containerEl: HTMLElement, plugin: BasesDateBacklinksPlugin) {
@@ -69,6 +70,7 @@ export class DateBacklinksView extends BasesView {
 	}
 
 	onload(): void {
+		this.unloaded = false;
 		this.registerEvent(this.app.workspace.on('file-open', () => {
 			if (String(this.targetDate()) !== this.lastTarget) this.scheduleRender();
 		}));
@@ -77,20 +79,23 @@ export class DateBacklinksView extends BasesView {
 	}
 
 	onunload(): void {
+		this.unloaded = true;
 		if (this.renderTimer !== null) window.clearTimeout(this.renderTimer);
 		this.renderTimer = null;
 	}
 
 	onDataUpdated(): void {
+		if (this.unloaded) return;
 		this.scheduleRender();
 	}
 
 	private scheduleRender(): void {
+		if (this.unloaded) return;
 		if (this.renderTimer !== null) window.clearTimeout(this.renderTimer);
 		// Bases finishes assigning config and data after its synchronous callbacks.
 		this.renderTimer = window.setTimeout(() => {
 			this.renderTimer = null;
-			this.render();
+			if (!this.unloaded) this.render();
 		}, 0);
 	}
 
@@ -100,10 +105,12 @@ export class DateBacklinksView extends BasesView {
 		const start = isPro() ? this.config.getAsPropertyId(KEY.rangeStart) : null;
 		const end = isPro() ? this.config.getAsPropertyId(KEY.rangeEnd) : null;
 		const all = [...new Set([...ids, start, end].filter((x): x is BasesPropertyId => typeof x === 'string'))];
-		return data.map((entry: BasesEntry) => ({
-			id: entry.file.path,
-			values: Object.fromEntries(all.map((id) => [id, entry.getValue(id)])),
-		}));
+		return data
+			.filter((entry: BasesEntry) => Boolean(entry?.file?.path))
+			.map((entry: BasesEntry) => ({
+				id: entry.file.path,
+				values: Object.fromEntries(all.map((id) => [id, entry.getValue(id)])),
+			}));
 	}
 
 	private matchOptions(target: unknown): MatchOptions {

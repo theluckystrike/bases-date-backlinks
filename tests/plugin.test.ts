@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import BasesDateBacklinksPlugin from '../src/main';
 import { PRO_ONE_TIME_URL, PRO_UI, SPONSORS, bindPro, isPro, onProChange, resetPro } from '../src/pro';
 import { DateBacklinksView, KEY, viewOptions } from '../src/view';
 
@@ -108,5 +109,48 @@ describe('Bases view lifecycle', () => {
 		view.onDataUpdated();
 		vi.runAllTimers();
 		expect(container.textContent).toContain('No notes match this date.');
+	});
+
+	it('cancels queued renders and ignores updates after onunload', () => {
+		vi.useFakeTimers();
+		const container = document.createElement('div');
+		const view = Object.create(DateBacklinksView.prototype) as DateBacklinksView;
+		Object.assign(view, {
+			container,
+			plugin: { syncPropertyFilter: vi.fn() },
+			config: {
+				get: () => undefined,
+				getAsPropertyId: (key: string) => key === KEY.property ? 'note.date' : null,
+				getEvaluatedFormula: () => ({ toString: () => '2026-10-21' }),
+				getDisplayName: () => 'date',
+			},
+			data: { data: [] },
+		});
+		view.onDataUpdated();
+		view.onunload();
+		vi.runAllTimers();
+		expect(container.textContent).toBe('');
+		view.onDataUpdated();
+		vi.runAllTimers();
+		expect(container.textContent).toBe('');
+	});
+
+	it('clears timers, filter cache, and pro references on plugin onunload', () => {
+		vi.useFakeTimers();
+		const plugin = Object.create(BasesDateBacklinksPlugin.prototype) as BasesDateBacklinksPlugin;
+		const filterKeys = new Map<string, string>([['Date Property Backlinks.base', 'note.date']]);
+		const timer = window.setTimeout(() => undefined, 500);
+		Object.assign(plugin, {
+			autoTimer: timer,
+			filterKeys,
+			pro: fakeManager(true),
+			settingTab: {},
+			basesAvailable: true,
+		});
+		bindPro(fakeManager(true) as never);
+		plugin.onunload();
+		expect(filterKeys.size).toBe(0);
+		expect(plugin.pro).toBeNull();
+		expect(isPro()).toBe(false);
 	});
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { moment } from 'obsidian';
 import { dailyConfig, isDailyName } from '../src/setup';
-import { buildBaseText, updatePropertyFilter } from '../src/basefile';
-import { dateWindow } from '../src/matcher';
+import { buildBaseText, hasEmbed, insertEmbed, isManagedBase, updatePropertyFilter } from '../src/basefile';
+import { dateWindow, matchDetails } from '../src/matcher';
 
 describe('one time daily setup', () => {
 	it('uses core daily notes configuration', () => {
@@ -37,5 +37,56 @@ describe('one time daily setup', () => {
 			expect(dateWindow('2026-10-21', 'YYYY-MM-DD', 'week', 'locale')).toEqual({ start: '2026-10-18', end: '2026-10-24' });
 			expect(dateWindow('2026-10-21', 'YYYY-MM-DD', 'week', 'iso')).toEqual({ start: '2026-10-19', end: '2026-10-25' });
 		} finally { moment.locale(previous); }
+	});
+});
+
+describe('defensive edge cases', () => {
+	it('handles BOM, CRLF, Windows paths, and invalid inputs in basefile helpers', () => {
+		const bomBase = `\uFEFF${buildBaseText().replace(/\n/g, '\r\n')}`;
+		expect(isManagedBase(bomBase)).toBe(true);
+		expect(isManagedBase(null as unknown as string)).toBe(false);
+		expect(buildBaseText('   ')).toContain('dailyNoteFormat: "YYYY-MM-DD"');
+
+		expect(hasEmbed('![[Views\\Date Property Backlinks.base]]')).toBe(true);
+		expect(hasEmbed('![](Views\\Date%20Property%20Backlinks.base)')).toBe(true);
+		expect(hasEmbed(null as unknown as string)).toBe(false);
+
+		expect(insertEmbed('Hello', '   ')).toBe('Hello');
+		expect(insertEmbed('\uFEFF![[Date Property Backlinks.base]]', '![[Date Property Backlinks.base]]')).toBe('\uFEFF![[Date Property Backlinks.base]]');
+
+		const updated = updatePropertyFilter(bomBase, ['note.start', 'note.   ', 'file.name']);
+		expect(updated).toContain('dateBacklinksHasDate: "note[\\"start\\"] != null"\r\n');
+		expect(updated.includes('\r\n')).toBe(true);
+	});
+
+	it('normalizes Windows template paths and guards invalid dailyConfig and isDailyName inputs', () => {
+		expect(dailyConfig({ template: '\uFEFFTemplates\\Daily\\Note', format: '  ' }, [])).toEqual({
+			template: 'Templates/Daily/Note',
+			format: 'YYYY-MM-DD',
+		});
+		expect(isDailyName('\uFEFF2026-10-21', 'YYYY-MM-DD')).toBe(true);
+		expect(isDailyName('', 'YYYY-MM-DD')).toBe(false);
+		expect(isDailyName('2026-10-21', '')).toBe(false);
+		expect(isDailyName(null as unknown as string, 'YYYY-MM-DD')).toBe(false);
+	});
+
+	it('guards dateWindow and matchDetails against NaN dates, BOM strings, and malformed list values', () => {
+		expect(dateWindow(new Date(Number.NaN))).toBeNull();
+		expect(dateWindow('\uFEFF2026-10-21', '   ')).toEqual({ start: '2026-10-21', end: '2026-10-21' });
+		expect(matchDetails(null as unknown as [], { target: '2026-10-21', dateProperties: ['note.date'] })).toEqual([]);
+
+		const throwingToString = { toString() { throw new Error('boom'); } };
+		const infiniteList = { length: () => Number.POSITIVE_INFINITY, get: () => '2026-10-21' };
+		const nanList = { length: () => Number.NaN, get: () => '2026-10-21' };
+		const rows = [
+			{ id: 'bad-list.md', values: { 'note.date': infiniteList } },
+			{ id: 'nan-list.md', values: { 'note.date': nanList } },
+			{ id: 'bad-toString.md', values: { 'note.date': throwingToString } },
+			{ id: 'invalid-date.md', values: { 'note.date': new Date(Number.NaN) } },
+			{ id: 'bom-ok.md', values: { 'note.date': '\uFEFF2026-10-21' } },
+		];
+		expect(matchDetails(rows, { target: '2026-10-21', dateProperties: ['note.date'] })).toEqual([
+			{ id: 'bom-ok.md', properties: ['note.date'], range: false },
+		]);
 	});
 });

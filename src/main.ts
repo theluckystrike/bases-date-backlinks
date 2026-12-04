@@ -27,7 +27,7 @@ export default class BasesDateBacklinksPlugin extends Plugin {
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
 		const saved: unknown = await this.loadData();
-		this.settings.autoShow = !!saved && typeof saved === 'object' && 'autoShow' in saved && saved.autoShow === true;
+		this.settings.autoShow = !!saved && typeof saved === 'object' && !Array.isArray(saved) && 'autoShow' in saved && (saved as { autoShow?: unknown }).autoShow === true;
 		await this.readDailyConfig();
 		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
 		pro.init();
@@ -65,6 +65,14 @@ export default class BasesDateBacklinksPlugin extends Plugin {
 	}
 
 	onunload(): void {
+		if (this.autoTimer !== null) {
+			window.clearTimeout(this.autoTimer);
+			this.autoTimer = null;
+		}
+		this.filterKeys.clear();
+		this.pro = null;
+		this.settingTab = null;
+		this.basesAvailable = false;
 		resetPro();
 	}
 
@@ -105,7 +113,8 @@ export default class BasesDateBacklinksPlugin extends Plugin {
 	private async readJson(path: string): Promise<unknown> {
 		try {
 			if (!await this.app.vault.adapter.exists(path)) return null;
-			const result: unknown = JSON.parse(await this.app.vault.adapter.read(path));
+			const raw = await this.app.vault.adapter.read(path);
+			const result: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''));
 			return result;
 		} catch { return null; }
 	}
@@ -208,6 +217,7 @@ export default class BasesDateBacklinksPlugin extends Plugin {
 
 	/** Keep the generated query restricted to the properties selected in its view. */
 	syncPropertyFilter(properties: string[]): void {
+		if (!Array.isArray(properties)) return;
 		const file = this.app.metadataCache.getFirstLinkpathDest(BASE_FILE_PATH, this.app.workspace.getActiveFile()?.path ?? '') ?? this.app.vault.getFileByPath(BASE_FILE_PATH);
 		if (!file) return;
 		const key = [...new Set(properties)].sort().join('\n');
