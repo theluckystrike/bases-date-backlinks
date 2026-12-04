@@ -17,7 +17,7 @@ export class DateBacklinksSettingTab extends PluginSettingTab {
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		const proLink = createFragment((fragment) => {
 			fragment.createSpan({ text: 'Pro adds week and month rollups, extra date properties and date ranges. ' });
-			fragment.createEl('a', { text: 'Get pro for $15 once', href: PRO_ONE_TIME_URL });
+			fragment.createEl('a', { text: 'Get pro for $29 once', href: PRO_ONE_TIME_URL });
 		});
 		return [
 			{
@@ -32,7 +32,7 @@ export class DateBacklinksSettingTab extends PluginSettingTab {
 			},
 			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'bases-date-backlinks', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 			{
-				name: 'Get pro for $15 once',
+				name: 'Get pro for $29 once',
 				desc: proLink,
 				visible: () => !isPro(),
 			},
